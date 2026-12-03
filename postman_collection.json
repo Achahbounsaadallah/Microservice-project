@@ -1,0 +1,12 @@
+{
+  "info": {"name": "Food Delivery Platform", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key":"baseUrl","value":"http://localhost:8088"},{"key":"customerId","value":"00000000-0000-0000-0000-000000000010"},{"key":"restaurantId","value":"00000000-0000-0000-0000-000000000001"},{"key":"mealId","value":"00000000-0000-0000-0000-000000000001"}],
+  "item": [
+    {"name":"Register client","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"email\":\"client@example.com\",\"password\":\"password123\",\"role\":\"CLIENT\"}"},"url":"{{baseUrl}}/api/auth/register"}},
+    {"name":"Create restaurant","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Chez Java\",\"address\":\"1 rue Spring\",\"phone\":\"0102030405\",\"open\":true}"},"url":"{{baseUrl}}/api/restaurants"}},
+    {"name":"Create meal","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Pizza JVM\",\"description\":\"Tomate\",\"price\":12.50,\"available\":true,\"restaurantId\":1}"},"url":"{{baseUrl}}/api/restaurants/1/meals"}},
+    {"name":"Create cart","request":{"method":"POST","header":[{"key":"X-Customer-Id","value":"{{customerId}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"restaurantId\":\"{{restaurantId}}\"}"},"url":"{{baseUrl}}/api/v1/carts/current"}},
+    {"name":"Add meal","request":{"method":"POST","header":[{"key":"X-Customer-Id","value":"{{customerId}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"variantId\":\"{{mealId}}\",\"quantity\":2}"},"url":"{{baseUrl}}/api/v1/carts/current/items"}},
+    {"name":"Checkout","request":{"method":"POST","header":[{"key":"X-Customer-Id","value":"{{customerId}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"deliveryAddress\":\"10 avenue Docker\",\"customerPhone\":\"0600000000\"}"},"url":"{{baseUrl}}/api/v1/orders/checkout"}}
+  ]
+}

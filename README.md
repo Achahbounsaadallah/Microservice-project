@@ -1,109 +1,71 @@
-# 🛒 Cart & Order Details Microservice
+# Food Delivery Platform
 
-## 1. Overview
+Plateforme de livraison en microservices Java 17 / Spring Boot 3.5 / PostgreSQL.
 
-The **Cart & Order Details Microservice** is a component of the Food Delivery Platform, developed using a Microservices Architecture.
+## Architecture
 
-Its main responsibility is to manage customers' shopping carts and the details of their orders throughout the ordering process.
+- `discovery-server`: Eureka, port `8761`.
+- `api-gateway`: point d'entrée public, routage et CORS, port `8088`.
+- `user-service`: inscription/login et JWT, port interne `8083`.
+- `restaurant`: renommé fonctionnellement `restaurant-service`, restaurants et repas, port interne `8081`.
+- `product-catalog-service`: conserve son code existant et joue le rôle de service panier/commande; le catalogue source est `restaurant-service`.
+- `delivery-service`: livreurs, assignation et suivi, port interne `8082`.
 
-It allows customers to add products to their cart, update quantities, remove items, and manage order details.
+Le service paiement est volontairement simulé par le statut de commande: aucune transaction bancaire n'est effectuée. Les identifiants du catalogue historique sont des UUID déterministes (`00000000-0000-0000-0000-000000000001` pour l'ID SQL 1) via le contrat `/api/v1` de compatibilité.
 
-## 2. Main Responsibilities
+## Prérequis et lancement
 
-### Cart Management
-- Create and manage shopping carts.
-- Add products to the cart.
-- Update product quantities.
-- Remove products from the cart.
-- Retrieve cart contents.
-- Calculate the cart total.
+- Docker Desktop avec Compose v2.
+- Java 17 et Maven Wrapper pour compiler hors Docker.
 
-### Order Details Management
-- Manage items associated with an order.
-- Store product information and quantities.
-- Calculate individual item prices and order totals.
-- Retrieve order details.
-- Associate order items with their corresponding orders.
+Depuis la racine:
 
-## 3. Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Java | Programming language |
-| Spring Boot | Backend framework |
-| Spring Web | REST API development |
-| Spring Data JPA | Database access |
-| MySQL / PostgreSQL | Data persistence |
-| Maven | Dependency management |
-| Git & GitHub | Version control |
-
-## 4. Main Components
-
-- **Cart:** Represents a customer's shopping cart.
-- **Cart Item:** Represents a product added to the cart, including its quantity and price.
-- **Order Details:** Contains the products, quantities and prices associated with an order.
-
-## 5. Project Structure
-
-```text
-cart-order-details/
-│
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── com/example/
-│   │   │       ├── controller/
-│   │   │       ├── service/
-│   │   │       ├── repository/
-│   │   │       ├── entity/
-│   │   │       └── dto/
-│   │   │
-│   │   └── resources/
-│   │       └── application.properties
-│   │
-│   └── test/
-│
-├── pom.xml
-└── README.md
+```bash
+docker compose up --build
 ```
 
-## 6. API Endpoints
+Arrêt: `docker compose down`. Les bases sont conservées dans quatre volumes nommés. Seuls Gateway et Eureka sont publiés sur l'hôte; Swagger des services est accessible via les routes internes en développement, ou en ajoutant temporairement un port dans Compose.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/cart` | Create a cart |
-| GET | `/api/cart/{id}` | Retrieve a cart |
-| POST | `/api/cart/{id}/items` | Add an item |
-| PUT | `/api/cart/{id}/items/{itemId}` | Update item quantity |
-| DELETE | `/api/cart/{id}/items/{itemId}` | Remove an item |
-| GET | `/api/orders/{orderId}/details` | Retrieve order details |
+URLs: Eureka `http://localhost:8761`, Gateway `http://localhost:8088`, Swagger restaurant `http://localhost:8088/swagger-ui/index.html` (route vers le service restaurant).
 
-*Endpoints are illustrative and must be adapted to the actual implementation.*
+## Flux curl minimal
 
-## 7. Microservices Architecture
+Créer un utilisateur et conserver `userId`:
 
-This microservice interacts with other components of the Food Delivery Platform.
-
-Its main interactions include:
-
-- **Product Catalog Service:** Retrieves product information and prices.
-- **Order Management Service:** Provides cart information and order details during the ordering process.
-
-```text
-       Product Catalog Service
-                 |
-                 v
-       Cart & Order Details
-             Microservice
-                 |
-                 v
-              Database
-                 |
-                 v
-        Order Management Service
+```bash
+curl -X POST http://localhost:8088/api/auth/register -H 'Content-Type: application/json' -d '{"email":"client@example.com","password":"password123","role":"CLIENT"}'
 ```
 
-## 8. Author
+Créer un livreur de démonstration (l'API historique utilise le port interne; exécuter cette commande depuis un réseau Docker ou exposer temporairement le port):
 
-Developed as part of the **Food Delivery Platform – Microservices Architecture** academic project.
+```bash
+curl -X POST http://localhost:8088/api/drivers -H 'Content-Type: application/json' -d '{"name":"Sam","available":true}'
+```
 
+Créer un restaurant puis un repas:
+
+```bash
+curl -X POST http://localhost:8088/api/restaurants -H 'Content-Type: application/json' -d '{"name":"Chez Java","address":"1 rue Spring","phone":"0102030405","open":true}'
+curl -X POST http://localhost:8088/api/restaurants/1/meals -H 'Content-Type: application/json' -d '{"name":"Pizza JVM","description":"Tomate et fromage","price":12.50,"available":true,"restaurantId":1}'
+```
+
+Panier et commande (le client historique utilise `X-Customer-Id`):
+
+```bash
+curl -X POST http://localhost:8088/api/v1/carts/current -H 'X-Customer-Id: 00000000-0000-0000-0000-000000000010' -H 'Content-Type: application/json' -d '{"restaurantId":"00000000-0000-0000-0000-000000000001"}'
+curl -X POST http://localhost:8088/api/v1/carts/current/items -H 'X-Customer-Id: 00000000-0000-0000-0000-000000000010' -H 'Content-Type: application/json' -d '{"variantId":"00000000-0000-0000-0000-000000000001","quantity":2}'
+curl -X POST http://localhost:8088/api/v1/orders/checkout -H 'X-Customer-Id: 00000000-0000-0000-0000-000000000010' -H 'Content-Type: application/json' -d '{"deliveryAddress":"10 avenue Docker","customerPhone":"0600000000"}'
+```
+
+## Corrections et choix
+
+- Spring Boot/Java alignés sur 3.5.6/17; propriétés sensibles externalisées.
+- Contrat `/api/v1/restaurants` et `/api/v1/variants` ajouté pour rendre compatible le panier historique avec les IDs SQL du restaurant.
+- Dockerfiles multi-stage, bases PostgreSQL isolées, healthchecks, réseau commun et volumes ajoutés.
+- Exceptions de livraison et doublons de commande traités; contrainte unique ajoutée.
+- Eureka, Gateway, CORS, JWT et rôle utilisateur ajoutés.
+- Les anciennes fonctionnalités panier, commande, CRUD restaurants/repas et suivi livraison ont été conservées.
+
+## Tests locaux
+
+Dans chaque service existant: `./mvnw -DskipTests package` (Windows: `mvnw.cmd -DskipTests package`). La compilation Docker est reproductible avec `docker compose build`.

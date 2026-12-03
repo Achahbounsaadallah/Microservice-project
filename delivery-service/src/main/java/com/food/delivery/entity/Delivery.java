@@ -4,7 +4,7 @@ package com.food.delivery.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "deliveries")
+@Table(name = "deliveries", uniqueConstraints = @UniqueConstraint(name = "uk_delivery_order", columnNames = "order_id"))
 public class Delivery {
 
     @Id

@@ -19,6 +19,11 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", ex.getMessage()));
     }
 
+    @ExceptionHandler(LivreurIndisponibleException.class)
+    public ResponseEntity<Map<String, String>> gererLivreurIndisponible(LivreurIndisponibleException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message", ex.getMessage()));
+    }
+
 
 
     @ExceptionHandler(LivraisonIntrouvableException.class)

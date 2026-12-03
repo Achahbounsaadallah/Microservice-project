@@ -40,6 +40,9 @@ public class DeliveryService {
                 "L'identifiant de commande est obligatoire"
             );
         }
+        if (deliveryRepository.existsByOrderId(delivery.getOrderId())) {
+            throw new IllegalStateException("Une livraison existe déjà pour cette commande");
+        }
 
         // Vérifier si l'adresse est absente ou vide
         if (delivery.getDeliveryAddress() == null ||

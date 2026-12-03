@@ -1,0 +1,7 @@
+com\fooddelivery\user\AuthController$Token.class
+com\fooddelivery\user\User.class
+com\fooddelivery\user\AuthController.class
+com\fooddelivery\user\AuthController$Request.class
+com\fooddelivery\user\User$Role.class
+com\fooddelivery\user\UserRepository.class
+com\fooddelivery\user\UserServiceApplication.class

@@ -1,0 +1,78 @@
+services:
+  discovery-server:
+    build: ./discovery-server
+    ports: ["8761:8761"]
+    networks: [food-network]
+    healthcheck: {test: ["CMD-SHELL", "wget -q --spider http://localhost:8761/actuator/health || exit 1"], interval: 10s, timeout: 5s, retries: 12}
+
+  restaurant-db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: restaurant_db, POSTGRES_USER: restaurant, POSTGRES_PASSWORD: restaurant}
+    volumes: [restaurant-data:/var/lib/postgresql/data]
+    networks: [food-network]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U restaurant -d restaurant_db"], interval: 5s, timeout: 5s, retries: 10}
+  restaurant-service:
+    build: ./restaurant
+    environment:
+      SERVER_PORT: 8081
+      DB_URL: jdbc:postgresql://restaurant-db:5432/restaurant_db
+      DB_USERNAME: restaurant
+      DB_PASSWORD: restaurant
+    depends_on: {restaurant-db: {condition: service_healthy}, discovery-server: {condition: service_healthy}}
+    networks: [food-network]
+
+  order-db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: order_db, POSTGRES_USER: order, POSTGRES_PASSWORD: order}
+    volumes: [order-data:/var/lib/postgresql/data]
+    networks: [food-network]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U order -d order_db"], interval: 5s, timeout: 5s, retries: 10}
+  product-catalog-service:
+    build: ./product-catalog-service
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://order-db:5432/order_db
+      DB_USERNAME: order
+      DB_PASSWORD: order
+      CATALOG_SERVICE_URL: http://restaurant-service:8081
+      DELIVERY_SERVICE_URL: http://delivery-service:8082
+    depends_on: {order-db: {condition: service_healthy}, restaurant-service: {condition: service_started}}
+    networks: [food-network]
+
+  delivery-db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: delivery_db, POSTGRES_USER: delivery, POSTGRES_PASSWORD: delivery}
+    volumes: [delivery-data:/var/lib/postgresql/data]
+    networks: [food-network]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U delivery -d delivery_db"], interval: 5s, timeout: 5s, retries: 10}
+  delivery-service:
+    build: ./delivery-service
+    environment:
+      SERVER_PORT: 8082
+      DB_URL: jdbc:postgresql://delivery-db:5432/delivery_db
+      DB_USERNAME: delivery
+      DB_PASSWORD: delivery
+    depends_on: {delivery-db: {condition: service_healthy}}
+    networks: [food-network]
+
+  user-db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: user_db, POSTGRES_USER: user, POSTGRES_PASSWORD: user}
+    volumes: [user-data:/var/lib/postgresql/data]
+    networks: [food-network]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U user -d user_db"], interval: 5s, timeout: 5s, retries: 10}
+  user-service:
+    build: ./user-service
+    environment: {SERVER_PORT: 8083, DB_URL: jdbc:postgresql://user-db:5432/user_db, DB_USERNAME: user, DB_PASSWORD: user, JWT_SECRET: change-this-development-secret-key-32chars}
+    depends_on: {user-db: {condition: service_healthy}}
+    networks: [food-network]
+
+  api-gateway:
+    build: ./api-gateway
+    ports: ["8088:8088"]
+    environment: {SERVER_PORT: 8088, RESTAURANT_URL: http://restaurant-service:8081, ORDER_URL: http://product-catalog-service:8080, DELIVERY_URL: http://delivery-service:8082, USER_URL: http://user-service:8083}
+    depends_on: {restaurant-service: {condition: service_started}, product-catalog-service: {condition: service_started}, delivery-service: {condition: service_started}, user-service: {condition: service_started}}
+    networks: [food-network]
+
+volumes: {restaurant-data: {}, order-data: {}, delivery-data: {}, user-data: {}}
+networks: {food-network: {driver: bridge}}
