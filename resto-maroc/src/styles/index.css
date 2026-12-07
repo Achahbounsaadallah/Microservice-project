@@ -1,0 +1,12 @@
+/* Point d'entrée CSS unique. L'ordre compte : jetons, structure, composants,
+   puis pages. */
+@import './tokens.css';
+@import './layout.css';
+@import './components.css';
+@import './forms.css';
+@import './home.css';
+@import './menu.css';
+@import './auth.css';
+@import './cart.css';
+@import './orders.css';
+@import './pages.css';

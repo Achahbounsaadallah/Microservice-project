@@ -159,6 +159,14 @@ public class Order {
         return customerId;
     }
 
+    public UUID getRestaurantId() {
+        return restaurantId;
+    }
+
+    public String getRestaurantName() {
+        return restaurantName;
+    }
+
     public OrderStatus getStatus() {
         return status;
     }

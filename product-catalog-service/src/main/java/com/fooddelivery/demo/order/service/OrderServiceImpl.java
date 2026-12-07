@@ -333,6 +333,8 @@ public class OrderServiceImpl implements OrderService {
                 order.getId(),
                 order.getOrderNumber(),
                 order.getCustomerId(),
+                order.getRestaurantId(),
+                order.getRestaurantName(),
                 order.getStatus(),
                 items,
                 order.getSubtotal(),
