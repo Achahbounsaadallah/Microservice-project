@@ -97,6 +97,7 @@ jobs:
   # ==========================================
   # 4. DOCKER - BUILD AND PUSH TO DOCKER HUB
   # ==========================================
+
   docker:
     name: Docker build and push
     runs-on: ubuntu-latest
@@ -106,6 +107,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 1. Authentication Docker Hub
       - name: Login to Docker Hub
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: docker/login-action@v3
@@ -113,18 +115,14 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # 2. Build all Docker images
       - name: Build Docker images
         run: docker compose build
 
+      # 3. Push images only on main or master
       - name: Push Docker images
-        run: |
-          docker compose push api-gateway
-          docker compose push delivery-service
-          docker compose push discovery-server
-          docker compose push product-catalog-service
-          docker compose push restaurant-service
-          docker compose push user-service
-          docker compose push resto-maroc
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        run: docker compose push
 
   # ==========================================
   # 5. CD - DEPLOY ON LOCAL WINDOWS PC
