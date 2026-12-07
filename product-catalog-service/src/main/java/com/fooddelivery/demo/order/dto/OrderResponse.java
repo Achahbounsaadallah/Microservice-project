@@ -15,6 +15,10 @@ public record OrderResponse(
 
         UUID customerId,
 
+        UUID restaurantId,
+
+        String restaurantName,
+
         OrderStatus status,
 
         List<OrderItemResponse> items,

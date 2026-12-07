@@ -150,6 +150,7 @@ class GlobalExceptionHandlerTest {
         when(orderService.checkout(any(), any()))
                 .thenReturn(new OrderResponse(
                         UUID.randomUUID(), "ORD-12345678", customerId,
+                        UUID.randomUUID(), "Dar Zitoune",
                         OrderStatus.PENDING, List.of(),
                         new BigDecimal("20.00"), new BigDecimal("10.00"),
                         new BigDecimal("30.00"), "Rue 12", "0600",

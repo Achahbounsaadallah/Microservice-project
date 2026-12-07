@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+cd "$ROOT_DIR"
+
+echo "Running project verification before push..."
+sh scripts/verify.sh

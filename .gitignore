@@ -1,0 +1,13 @@
+# Build outputs
+**/target/
+resto-maroc/node_modules/
+resto-maroc/dist/
+
+# Local configuration and editor files
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml
+*.log

@@ -70,8 +70,18 @@ services:
   api-gateway:
     build: ./api-gateway
     ports: ["8088:8088"]
-    environment: {SERVER_PORT: 8088, RESTAURANT_URL: http://restaurant-service:8081, ORDER_URL: http://product-catalog-service:8080, DELIVERY_URL: http://delivery-service:8082, USER_URL: http://user-service:8083}
+    environment: {SERVER_PORT: 8088, RESTAURANT_URL: http://restaurant-service:8081, ORDER_URL: http://product-catalog-service:8080, DELIVERY_URL: http://delivery-service:8082, USER_URL: http://user-service:8083, CORS_ORIGINS: http://localhost:3000}
     depends_on: {restaurant-service: {condition: service_started}, product-catalog-service: {condition: service_started}, delivery-service: {condition: service_started}, user-service: {condition: service_started}}
+    networks: [food-network]
+
+  resto-maroc:
+    build:
+      context: ./resto-maroc
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8088}
+        VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
+    ports: ["3000:80"]
+    depends_on: [api-gateway]
     networks: [food-network]
 
 volumes: {restaurant-data: {}, order-data: {}, delivery-data: {}, user-data: {}}

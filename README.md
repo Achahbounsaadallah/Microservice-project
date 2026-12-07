@@ -68,4 +68,20 @@ curl -X POST http://localhost:8088/api/v1/orders/checkout -H 'X-Customer-Id: 000
 
 ## Tests locaux
 
-Dans chaque service existant: `./mvnw -DskipTests package` (Windows: `mvnw.cmd -DskipTests package`). La compilation Docker est reproductible avec `docker compose build`.
+Vérification complète (frontend, tests/packaging des six services Java, configuration Compose et build des images Docker):
+
+```bash
+sh scripts/verify.sh
+```
+
+Sur Windows, lancer depuis Git Bash (fourni avec Git for Windows). Maven 3.9+, Node.js 20+ et Docker Compose v2 doivent être disponibles.
+
+Pour bloquer automatiquement un push local si un contrôle échoue:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+GitHub Actions exécute les mêmes contrôles sur chaque pull request et sur les branches `main`, `master` et `develop`. Pour imposer leur réussite avant fusion, activer dans GitHub les règles de protection de branche et rendre obligatoire le statut `CI / Frontend build`, les six contrôles `CI / Backend tests` ainsi que `CI / Docker Compose validation`. Le hook local reste contournable avec `git push --no-verify`; la protection GitHub est donc la règle d’autorité.
+
+Le paiement reste une simulation (aucune transaction bancaire). Un vrai paiement nécessite de choisir un prestataire, d’implémenter sa confirmation côté serveur/webhook et de configurer ses secrets dans l’environnement de déploiement; ne jamais marquer une commande comme payée uniquement depuis le navigateur.

@@ -34,28 +34,58 @@ import jakarta.validation.constraints.NotNull;
 @RequestMapping(path = "/api", produces = MediaType.APPLICATION_JSON_VALUE)
 @Validated
 public class MealController {
+
     private final IMealService mealService;
-    public MealController(IMealService mealService) { this.mealService = mealService; }
+
+    public MealController(IMealService mealService) {
+        this.mealService = mealService;
+    }
 
     @Operation(summary = "Create a meal for a restaurant")
-    @ApiResponses({@ApiResponse(responseCode = "201", description = "Created"), @ApiResponse(responseCode = "400", description = "Validation error"), @ApiResponse(responseCode = "404", description = "Restaurant not found")})
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Created"),
+            @ApiResponse(responseCode = "400", description = "Validation error"),
+            @ApiResponse(responseCode = "404", description = "Restaurant not found")
+    })
     @PostMapping(path = "/restaurants/{id}/meals", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<MealDto> createMeal(@PathVariable Long id, @Valid @RequestBody MealDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(mealService.createMeal(id, dto));
     }
 
     @Operation(summary = "List meals for a restaurant")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Meals returned"), @ApiResponse(responseCode = "404", description = "Restaurant not found")})
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Meals returned"),
+            @ApiResponse(responseCode = "404", description = "Restaurant not found")
+    })
     @GetMapping("/restaurants/{id}/meals")
-    public ResponseEntity<List<MealDto>> fetchMeals(@PathVariable Long id) { return ResponseEntity.ok(mealService.fetchMeals(id)); }
+    public ResponseEntity<List<MealDto>> fetchMeals(@PathVariable Long id) {
+        return ResponseEntity.ok(mealService.fetchMeals(id));
+    }
 
     @Operation(summary = "Get meal price and availability")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Meal returned"), @ApiResponse(responseCode = "404", description = "Not found", content = @io.swagger.v3.oas.annotations.media.Content(schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = ErrorResponseDto.class)))})
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Meal returned"),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Not found",
+                    content = @io.swagger.v3.oas.annotations.media.Content(
+                            schema = @io.swagger.v3.oas.annotations.media.Schema(
+                                    implementation = ErrorResponseDto.class
+                            )
+                    )
+            )
+    })
     @GetMapping("/meals/{id}")
-    public ResponseEntity<MealDto> fetchMeal(@PathVariable Long id) { return ResponseEntity.ok(mealService.fetchMeal(id)); }
+    public ResponseEntity<MealDto> fetchMeal(@PathVariable Long id) {
+        return ResponseEntity.ok(mealService.fetchMeal(id));
+    }
 
     @Operation(summary = "Update a meal")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Updated"), @ApiResponse(responseCode = "400", description = "Validation error"), @ApiResponse(responseCode = "404", description = "Not found")})
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Updated"),
+            @ApiResponse(responseCode = "400", description = "Validation error"),
+            @ApiResponse(responseCode = "404", description = "Not found")
+    })
     @PutMapping(path = "/meals/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ResponseDto> updateMeal(@PathVariable Long id, @Valid @RequestBody MealDto dto) {
         mealService.updateMeal(id, dto);
@@ -63,7 +93,10 @@ public class MealController {
     }
 
     @Operation(summary = "Delete a meal")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Deleted"), @ApiResponse(responseCode = "404", description = "Not found")})
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Deleted"),
+            @ApiResponse(responseCode = "404", description = "Not found")
+    })
     @DeleteMapping("/meals/{id}")
     public ResponseEntity<ResponseDto> deleteMeal(@PathVariable Long id) {
         mealService.deleteMeal(id);
@@ -71,7 +104,10 @@ public class MealController {
     }
 
     @Operation(summary = "Change meal availability")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Availability updated"), @ApiResponse(responseCode = "404", description = "Not found")})
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Availability updated"),
+            @ApiResponse(responseCode = "404", description = "Not found")
+    })
     @PatchMapping("/meals/{id}/availability")
     public ResponseEntity<ResponseDto> updateAvailability(@PathVariable Long id, @RequestParam boolean available) {
         mealService.updateAvailability(id, available);
@@ -79,7 +115,11 @@ public class MealController {
     }
 
     @Operation(summary = "Change meal price")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Price updated"), @ApiResponse(responseCode = "400", description = "Invalid price"), @ApiResponse(responseCode = "404", description = "Not found")})
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Price updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid price"),
+            @ApiResponse(responseCode = "404", description = "Not found")
+    })
     @PatchMapping("/meals/{id}/price")
     public ResponseEntity<ResponseDto> updatePrice(@PathVariable Long id, @RequestParam @NotNull @DecimalMin("0.0") BigDecimal price) {
         mealService.updatePrice(id, price);

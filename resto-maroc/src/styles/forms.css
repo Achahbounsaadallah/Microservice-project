@@ -1,0 +1,185 @@
+/* ---------------------------------------------------------------------------
+   Formulaires partagés (connexion, inscription, panier).
+--------------------------------------------------------------------------- */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field > label {
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.input-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s var(--ease-soft), box-shadow 0.2s var(--ease-soft);
+}
+
+.input-shell:focus-within {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 4px rgba(184, 86, 47, 0.11);
+}
+
+.input-shell.has-error {
+  border-color: #a43a25;
+  box-shadow: 0 0 0 4px rgba(164, 58, 37, 0.1);
+}
+
+.input-shell__icon {
+  position: absolute;
+  inset-inline-start: 15px;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.input-shell input,
+.input-shell textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 44px;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  font-size: 0.92rem;
+  color: var(--ink);
+  outline: none;
+}
+
+.input-shell textarea {
+  resize: vertical;
+  min-height: 82px;
+  padding-block: 14px;
+  line-height: 1.5;
+}
+
+.input-shell input::placeholder,
+.input-shell textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+.input-shell__action {
+  position: absolute;
+  inset-inline-end: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ink-faint);
+  transition: background-color 0.2s var(--ease-soft), color 0.2s var(--ease-soft);
+}
+
+.input-shell__action:hover {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.form-error {
+  font-size: 0.76rem;
+  font-weight: 550;
+  color: #9c3722;
+}
+
+.form-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f8e4da;
+  border: 1px solid rgba(156, 55, 34, 0.28);
+  border-radius: var(--radius-sm);
+  color: #7f2e1a;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.form-alert svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.form-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 14px;
+  background: var(--mint-soft);
+  border: 1px solid rgba(51, 87, 72, 0.22);
+  border-radius: var(--radius-sm);
+  color: var(--mint-deep);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.form-notice svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.form-notice--warning {
+  background: var(--saffron-soft);
+  border-color: rgba(173, 120, 28, 0.3);
+  color: #6c4b0a;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.checkbox-row input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.checkbox-row__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  color: transparent;
+  transition:
+    background-color 0.2s var(--ease-soft),
+    border-color 0.2s var(--ease-soft),
+    color 0.2s var(--ease-soft);
+}
+
+.checkbox-row input:focus-visible + .checkbox-row__box {
+  outline: 3px solid var(--majorelle);
+  outline-offset: 2px;
+}
+
+.checkbox-row input:checked + .checkbox-row__box {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: var(--paper);
+}
+
+.checkbox-row.has-error .checkbox-row__box {
+  border-color: #a43a25;
+}
