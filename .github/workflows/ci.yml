@@ -116,15 +116,15 @@ jobs:
       - name: Build Docker images
         run: docker compose build
 
-      - name: Push images to Docker Hub
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      - name: Push Docker images
         run: |
           docker compose push api-gateway
           docker compose push delivery-service
           docker compose push discovery-server
           docker compose push product-catalog-service
-          docker compose push restaurant
+          docker compose push restaurant-service
           docker compose push user-service
+          docker compose push resto-maroc
 
   # ==========================================
   # 5. CD - DEPLOY ON LOCAL WINDOWS PC

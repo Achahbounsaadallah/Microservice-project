@@ -1,6 +1,7 @@
 services:
   discovery-server:
     build: ./discovery-server
+    image: ${DOCKERHUB_USERNAME}/discovery-server:${IMAGE_TAG}
     ports: ["8761:8761"]
     networks: [food-network]
     healthcheck: {test: ["CMD-SHELL", "wget -q --spider http://localhost:8761/actuator/health || exit 1"], interval: 10s, timeout: 5s, retries: 12}
@@ -13,6 +14,7 @@ services:
     healthcheck: {test: ["CMD-SHELL", "pg_isready -U restaurant -d restaurant_db"], interval: 5s, timeout: 5s, retries: 10}
   restaurant-service:
     build: ./restaurant
+    image: ${DOCKERHUB_USERNAME}/restaurant-service:${IMAGE_TAG}
     environment:
       SERVER_PORT: 8081
       DB_URL: jdbc:postgresql://restaurant-db:5432/restaurant_db
@@ -29,6 +31,7 @@ services:
     healthcheck: {test: ["CMD-SHELL", "pg_isready -U order -d order_db"], interval: 5s, timeout: 5s, retries: 10}
   product-catalog-service:
     build: ./product-catalog-service
+    image: ${DOCKERHUB_USERNAME}/product-catalog-service:${IMAGE_TAG}
     environment:
       SERVER_PORT: 8080
       DB_URL: jdbc:postgresql://order-db:5432/order_db
@@ -47,6 +50,7 @@ services:
     healthcheck: {test: ["CMD-SHELL", "pg_isready -U delivery -d delivery_db"], interval: 5s, timeout: 5s, retries: 10}
   delivery-service:
     build: ./delivery-service
+    image: ${DOCKERHUB_USERNAME}/delivery-service:${IMAGE_TAG}
     environment:
       SERVER_PORT: 8082
       DB_URL: jdbc:postgresql://delivery-db:5432/delivery_db
@@ -63,12 +67,14 @@ services:
     healthcheck: {test: ["CMD-SHELL", "pg_isready -U user -d user_db"], interval: 5s, timeout: 5s, retries: 10}
   user-service:
     build: ./user-service
+    image: ${DOCKERHUB_USERNAME}/user-service:${IMAGE_TAG}
     environment: {SERVER_PORT: 8083, DB_URL: jdbc:postgresql://user-db:5432/user_db, DB_USERNAME: user, DB_PASSWORD: user, JWT_SECRET: change-this-development-secret-key-32chars}
     depends_on: {user-db: {condition: service_healthy}}
     networks: [food-network]
 
   api-gateway:
     build: ./api-gateway
+    image: ${DOCKERHUB_USERNAME}/api-gateway:${IMAGE_TAG}
     ports: ["8088:8088"]
     environment: {SERVER_PORT: 8088, RESTAURANT_URL: http://restaurant-service:8081, ORDER_URL: http://product-catalog-service:8080, DELIVERY_URL: http://delivery-service:8082, USER_URL: http://user-service:8083, CORS_ORIGINS: http://localhost:3000}
     depends_on: {restaurant-service: {condition: service_started}, product-catalog-service: {condition: service_started}, delivery-service: {condition: service_started}, user-service: {condition: service_started}}
@@ -80,6 +86,7 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8088}
         VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
+    image: ${DOCKERHUB_USERNAME}/resto-maroc:${IMAGE_TAG}
     ports: ["3000:80"]
     depends_on: [api-gateway]
     networks: [food-network]
