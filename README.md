@@ -1,6 +1,6 @@
 # Food Delivery Platform
 
-Plateforme de livraison en microservices Java 17 / Spring Boot 3.5 / PostgreSQL.
+Plateforme de livraison en microservices Java 17 / Spring Boot 3.5 / PosStgreSQL.
 
 ## Architecture
 
